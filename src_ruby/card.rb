@@ -18,7 +18,7 @@ class Card
     cardsListInfos = []
     
     cardFiles.each do |fileName|
-      fileName = fileName.untaint
+      fileName = fileName
       
       params = []
       File.open(fileName) do |file|

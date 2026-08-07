@@ -4,7 +4,7 @@ module DodontoF
   # Image情報
   class Image
     # コンストラクタ
-    # @param [DodontoFServer, DodontoFServer_MySqlKai]
+    # @param [DodontoFServer]
     #   server どどんとふサーバー
     def initialize(server)
       @logger = DodontoF::Logger.instance
@@ -188,7 +188,7 @@ module DodontoF
       
       smallImageDir = getSmallImageDir
       fileName = @server.fileJoin(smallImageDir, imageFileNameBase) + ".png";
-      fileName.untaint
+      fileName
       @logger.debug(fileName, "smallImage fileName")
       
       open( fileName, "wb+" ) do |file|
@@ -281,7 +281,7 @@ module DodontoF
           next
         end
 
-        imageUrl.untaint
+        imageUrl
         deleteResult1 = deleteImageTags(imageUrl)
         deleteResult2 = deleteTargetImageUrl(imageUrl, imageFiles, imageUrlFileName)
         deleteResult = (deleteResult1 or deleteResult2)
@@ -386,7 +386,7 @@ module DodontoF
       files = Dir.glob("#{dir}/*")
 
       files.each do |fileName|
-        file = file.untaint
+        file = file
 
         next if( imageList.include?(fileName) )
         next unless( isImageFile(fileName) )

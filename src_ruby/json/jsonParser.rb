@@ -45,8 +45,4 @@ module JsonBuilder
 
 end
 
-if RUBY_VERSION >= '1.9.0'
-  require 'json'
-else
-  require 'json/jsonParserPure'
-end
+require 'json'

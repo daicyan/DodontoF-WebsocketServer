@@ -1,7 +1,6 @@
 #!/usr/local/bin/ruby -Ku
 # -*- coding: utf-8 -*-
 $LOAD_PATH << File.dirname(__FILE__) + "/src_ruby"
-$LOAD_PATH << File.dirname(__FILE__) + "/src_bcdice"
 $LOAD_PATH << File.dirname(__FILE__) # require_relative対策
 
 #CGI通信の主幹クラス用ファイル
@@ -22,14 +21,10 @@ module DodontoF
   FULL_VERSION_STRING = "Ver.#{VERSION}(#{RELEASE_DATE})"
 end
 
-if( RUBY_VERSION >= '1.9.0' )
-  Encoding.default_external = 'utf-8'
-else
-  require 'jcode'
-end
+Encoding.default_external = 'utf-8'
 
-require 'kconv'
-require 'cgi'
+#require 'kconv'
+#require 'cgi'
 require 'stringio'
 require 'uri'
 require 'fileutils'
@@ -143,19 +138,15 @@ class DodontoFServer
     return false
   end
 
-  def self.parseWebIfMessageData(data)
-    logger = DodontoF::Logger.instance
-
-    params = CGI.parse(data)
-    logger.debug(params, "params")
-
-    messagePack = {}
-    params.each do |key, value|
-      messagePack[key] = value.first
-    end
-
-    return messagePack
-  end
+  # The following CGI‑based WebIf parsing is no longer used in the Rack version.
+# def self.parseWebIfMessageData(data)
+#   logger = DodontoF::Logger.instance
+#   params = CGI.parse(data)
+#   logger.debug(params, "params")
+#   messagePack = {}
+#   params.each { |key, value| messagePack[key] = value.first }
+#   messagePack
+# end
 
   # セーブデータディレクトリの情報
   # @return [SaveDirInfo]
@@ -166,8 +157,6 @@ class DodontoFServer
     @saveDirInfo = saveDirInfo
 
     @logger = DodontoF::Logger.instance
-    @cgi = nil
-
     @jsonpCallBack = nil
     @isWebIf = false
     @isRecordEmpty = false
@@ -200,17 +189,17 @@ class DodontoFServer
   # @param [String] key キー
   # @return [String] キーが存在する場合
   # @return [nil] キーが存在しない場合
-  def getRawCGIValue(key)
-    @cgi = CGI.new if @cgi.nil?
-
-    # CGI#params[] では配列または nil が返るため、キーが含まれているか
-    # どうかのチェックが必要
-    if @cgi.params.key?(key)
-      @cgi.params[key].first
-    else
-      nil
-    end
-  end
+   # The original CGI helper is no longer needed in the Rack version.
+   # def getRawCGIValue(key)
+   #   @cgi = CGI.new if @cgi.nil?
+   #   # CGI#params[] では配列または nil が返るため、キーが含まれているか
+   #   # どうかのチェックが必要
+   #   if @cgi.params.key?(key)
+   #     @cgi.params[key].first
+   #   else
+   #     nil
+   #   end
+   # end
 
   # 指定したキーの値を返す
   #
@@ -230,13 +219,7 @@ class DodontoFServer
       return valueFromCgiParams
     end
 
-    return nil unless @isWebIf
-
-    # Web インターフェースの場合
-    valueWebIf = getRawCGIValue(key)
-
-    @logger.debug(valueWebIf, "getRequestData result WebIF")
-    return valueWebIf
+    return nil
   end
 
   attr :jsonpCallBack
@@ -827,7 +810,7 @@ class DodontoFServer
       self.send( commandName )
       return nil
     else
-      throw Exception.new("\"" + commandName.untaint + "\" is invalid command")
+      throw Exception.new("\"" + commandName + "\" is invalid command")
     end
   end
   
@@ -2144,7 +2127,7 @@ class DodontoFServer
     
     dir = "languages"
     fileNames = Dir.glob("#{dir}/*.txt")
-    fileNames = fileNames.collect{|i| i.untaint}
+    fileNames = fileNames.collect{|i| i}
     
     fileNames.each do |fileName|
       next unless(/#{dir}\/(.+)\.txt$/ === fileName)
@@ -2474,7 +2457,7 @@ class DodontoFServer
     @logger.debug("makeChatPalletSaveFile Begin")
     @logger.debug(dir, "makeChatPalletSaveFile dir")
     
-    currentDir = FileUtils.pwd.untaint
+    currentDir = FileUtils.pwd
     FileUtils.cd(dir)
     
     File.open(@defaultChatPallete, "w+") do |file|
@@ -2503,7 +2486,7 @@ class DodontoFServer
   
   def removeOldAllSaveFile(dir)
     fileNames = Dir.glob("#{dir}/#{@fullBackupFileBaseName}*#{@allSaveDataFileExt}")
-    fileNames = fileNames.collect{|i| i.untaint}
+    fileNames = fileNames.collect{|i| i}
     @logger.debug(fileNames, "removeOldAllSaveFile fileNames")
     
     fileNames.each do |fileName|
@@ -2517,14 +2500,14 @@ class DodontoFServer
     require 'zlib'
     require 'archive/tar/minitar'
     
-    currentDir = FileUtils.pwd.untaint
+    currentDir = FileUtils.pwd
     FileUtils.cd(dir)
     
     saveFile = fileBaseName + @allSaveDataFileExt
     tgz = Zlib::GzipWriter.new(File.open(saveFile, 'wb'))
     
     fileNames = Dir.glob('*')
-    fileNames = fileNames.collect{|i| i.untaint}
+    fileNames = fileNames.collect{|i| i}
     
     fileNames.delete_if{|i| i == saveFile}
     
@@ -2634,13 +2617,13 @@ class DodontoFServer
   def getNewSaveFileName(extension)
     baseName = getNewSaveFileBaseName("DodontoF");
     saveFileName = baseName + ".#{extension}"
-    return fileJoin($saveDataTempDir, saveFileName).untaint
+    return fileJoin($saveDataTempDir, saveFileName)
   end
 
   def getNewSaveFileBaseName(prefix);
     now = Time.now
     baseName = now.strftime(prefix + "_%Y_%m%d_%H%M%S_#{now.usec}")
-    return baseName.untaint
+    return baseName
   end
 
   
@@ -2875,7 +2858,8 @@ class DodontoFServer
       params = getParamsFromRequestData()
       
       ownUrl = params['ownUrl']
-      replayUrl = ownUrl + "?replay=" + CGI.escape(fileNameFullPath)
+      # Use URI encoding instead of CGI.escape (CGI not required in Rack environment)
+      replayUrl = ownUrl + "?replay=" + URI.encode_www_form_component(fileNameFullPath)
       
       replayDataName = params['replayDataName']
       replayDataInfo = setReplayDataInfo(fileNameFullPath, replayDataName, replayUrl)
@@ -2994,7 +2978,6 @@ class DodontoFServer
       fileNames.delete_if{|i| i == excludeFileName }
       
       fileNames.each do |fileName|
-        fileName = fileName.untaint
         timeStamp = File.mtime(fileName).to_i
         next if( timeStamp >= limitTime )
         
@@ -3037,7 +3020,7 @@ class DodontoFServer
         fileName = getNewFileName(fileNameOriginal)
       end
       
-      fileNameFullPath = fileJoin(fileUploadDir, fileName).untaint
+      fileNameFullPath = fileJoin(fileUploadDir, fileName)
       @logger.debug(fileNameFullPath, "fileNameFullPath")
       
       yield(fileNameFullPath, fileNameOriginal, result)
@@ -3166,7 +3149,7 @@ class DodontoFServer
     
     files = Dir.glob( File.join(dir, "*") )
     files.each do |file|
-      File.delete( file.untaint )
+      File.delete( file )
     end
   end
   
@@ -3572,7 +3555,7 @@ class DodontoFServer
       result = preFix + Time.now.to_f.to_s.gsub(/\./, '_') + "_" + @newFileNameIndex.to_s + extName
     end
     
-    return result.untaint
+    return result
   end
   
   def deleteImage()
@@ -4155,17 +4138,18 @@ class DodontoFServer
   end
   
   def getImageInfoFileName(roomNumber)
-    
-    dir = $imageUploadDir
-    
-    unless roomNumber.nil?
-      dir = getRoomLocalSpaceDirName
-      makeDir(dir)
+    if roomNumber.nil?
+      # Global imageInfo – shared by all rooms
+      dir = $imageUploadDir
+    else
+      # Per‑room imageInfo stored in the saveData directory
+      dir = @saveDirInfo.getDirNameByIndex(roomNumber)
+      makeDir(dir)                     # ensure the directory exists
     end
-    
+
     imageInfoFileName = fileJoin(dir, 'imageInfo.json')
     @logger.debug(imageInfoFileName, 'imageInfoFileName')
-    
+
     return imageInfoFileName
   end
   
@@ -5833,7 +5817,7 @@ def printResult(server)
   output = $stdout
   output.binmode if( defined?(output.binmode) )
 
-  output.print( header + "\n")
+  #output.print( header + "\n")
 
   output.print( text )
 
@@ -5869,15 +5853,7 @@ end
 def executeDodontoServerCgi()
   cgiParams = getCgiParams()
   
-  case $dbType
-  when "mysql"
-    #mod_ruby でも再読み込みするようにloadに
-    require 'DodontoFServerMySql'
-    mainMySql(cgiParams)
-  else
-    #通常のテキストファイル形式
-    main(cgiParams)
-  end
+  main(cgiParams)
   
 end
   

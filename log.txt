@@ -1,0 +1,108 @@
+# Logfile created on 2026-08-06 22:03:22 +0900 by logger.rb/v1.6.0
+E, [2026-08-06T22:24:45.322394 #2542611] ERROR -- : exception mean:undefined method 'toutf8' for an instance of String
+E, [2026-08-06T22:24:45.322546 #2542611] ERROR -- : exception from:/home/daicyan/work/DodontoF/DodontoFServer.rb:695:in 'block in DodontoFServer#createFile'
+/home/daicyan/work/DodontoF/DodontoFServer.rb:694:in 'IO.open'
+/home/daicyan/work/DodontoF/DodontoFServer.rb:694:in 'DodontoFServer#createFile'
+/home/daicyan/work/DodontoF/DodontoFServer.rb:528:in 'block in DodontoFServer#changeSaveData'
+/home/daicyan/work/DodontoF/src_ruby/FileLock.rb:22:in 'block in FileLock#lock'
+/home/daicyan/work/DodontoF/src_ruby/FileLock.rb:19:in 'Kernel#open'
+/home/daicyan/work/DodontoF/src_ruby/FileLock.rb:19:in 'FileLock#lock'
+/home/daicyan/work/DodontoF/DodontoFServer.rb:515:in 'DodontoFServer#changeSaveData'
+src_ruby/splitImageTagInfo.rb:26:in 'SplitImageTagInfo#split'
+src_ruby/splitImageTagInfo.rb:76:in '<main>'
+E, [2026-08-06T22:24:45.322594 #2542611] ERROR -- : $!.inspect:#<NoMethodError: undefined method 'toutf8' for an instance of String>
+E, [2026-08-06T22:24:55.926136 #2543711] ERROR -- : exception mean:undefined method 'toutf8' for an instance of String
+E, [2026-08-06T22:24:55.926292 #2543711] ERROR -- : exception from:/home/daicyan/work/DodontoF/DodontoFServer.rb:695:in 'block in DodontoFServer#createFile'
+/home/daicyan/work/DodontoF/DodontoFServer.rb:694:in 'IO.open'
+/home/daicyan/work/DodontoF/DodontoFServer.rb:694:in 'DodontoFServer#createFile'
+/home/daicyan/work/DodontoF/DodontoFServer.rb:528:in 'block in DodontoFServer#changeSaveData'
+/home/daicyan/work/DodontoF/src_ruby/FileLock.rb:22:in 'block in FileLock#lock'
+/home/daicyan/work/DodontoF/src_ruby/FileLock.rb:19:in 'Kernel#open'
+/home/daicyan/work/DodontoF/src_ruby/FileLock.rb:19:in 'FileLock#lock'
+/home/daicyan/work/DodontoF/DodontoFServer.rb:515:in 'DodontoFServer#changeSaveData'
+-e:1:in '<main>'
+E, [2026-08-06T22:24:55.926330 #2543711] ERROR -- : $!.inspect:#<NoMethodError: undefined method 'toutf8' for an instance of String>
+E, [2026-08-06T22:43:03.502038 #2625026] ERROR -- : errorMessage:e.to_s : undefined method 'getRawCGIValue' for an instance of DodontoFServer
+e.inspect : #<NoMethodError: undefined method 'getRawCGIValue' for an instance of DodontoFServer>
+$@ : DodontoFServer.rb:227:in 'DodontoFServer#getRequestData'
+DodontoFServer.rb:1007:in 'DodontoFServer#setJsonpCallBack'
+DodontoFServer.rb:846:in 'DodontoFServer#analyzeWebInterface'
+DodontoFServer.rb:828:in 'DodontoFServer#getResponseTextWhenNoCommandName'
+DodontoFServer.rb:725:in 'DodontoFServer#analyzeCommand'
+DodontoFServer.rb:5723:in 'DodontoFServer#getResponse'
+DodontoFServer.rb:5789:in 'Object#printResult'
+DodontoFServer.rb:5775:in 'Object#main'
+DodontoFServer.rb:5863:in 'Object#executeDodontoServerCgi'
+DodontoFServer.rb:5868:in '<main>'
+$! : undefined method 'getRawCGIValue' for an instance of DodontoFServer
+
+E, [2026-08-06T22:44:55.396661 #2633541] ERROR -- : errorMessage:e.to_s : undefined method 'getRawCGIValue' for an instance of DodontoFServer
+e.inspect : #<NoMethodError: undefined method 'getRawCGIValue' for an instance of DodontoFServer>
+$@ : DodontoFServer.rb:227:in 'DodontoFServer#getRequestData'
+DodontoFServer.rb:1007:in 'DodontoFServer#setJsonpCallBack'
+DodontoFServer.rb:846:in 'DodontoFServer#analyzeWebInterface'
+DodontoFServer.rb:828:in 'DodontoFServer#getResponseTextWhenNoCommandName'
+DodontoFServer.rb:725:in 'DodontoFServer#analyzeCommand'
+DodontoFServer.rb:5724:in 'DodontoFServer#getResponse'
+DodontoFServer.rb:5790:in 'Object#printResult'
+DodontoFServer.rb:5776:in 'Object#main'
+DodontoFServer.rb:5864:in 'Object#executeDodontoServerCgi'
+DodontoFServer.rb:5869:in '<main>'
+$! : undefined method 'getRawCGIValue' for an instance of DodontoFServer
+
+E, [2026-08-06T22:48:00.415515 #2647364] ERROR -- : errorMessage:e.to_s : undefined method 'getRawCGIValue' for an instance of DodontoFServer
+e.inspect : #<NoMethodError: undefined method 'getRawCGIValue' for an instance of DodontoFServer>
+$@ : /home/daicyan/work/DodontoF/DodontoFServer.rb:227:in 'DodontoFServer#getRequestData'
+/home/daicyan/work/DodontoF/DodontoFServer.rb:1007:in 'DodontoFServer#setJsonpCallBack'
+/home/daicyan/work/DodontoF/DodontoFServer.rb:846:in 'DodontoFServer#analyzeWebInterface'
+/home/daicyan/work/DodontoF/DodontoFServer.rb:828:in 'DodontoFServer#getResponseTextWhenNoCommandName'
+/home/daicyan/work/DodontoF/DodontoFServer.rb:725:in 'DodontoFServer#analyzeCommand'
+/home/daicyan/work/DodontoF/DodontoFServer.rb:5724:in 'DodontoFServer#getResponse'
+/home/daicyan/work/DodontoF/DodontoFServer.rb:5790:in 'Object#printResult'
+/home/daicyan/work/DodontoF/DodontoFServer.rb:5776:in 'Object#main'
+/home/daicyan/work/DodontoF/DodontoFServer.rb:5864:in 'Object#executeDodontoServerCgi'
+/home/daicyan/work/DodontoF/DodontoFServer.rb:5869:in '<main>'
+$! : undefined method 'getRawCGIValue' for an instance of DodontoFServer
+
+E, [2026-08-06T22:48:30.211652 #2649725] ERROR -- : errorMessage:e.to_s : undefined method 'getRawCGIValue' for an instance of DodontoFServer
+e.inspect : #<NoMethodError: undefined method 'getRawCGIValue' for an instance of DodontoFServer>
+$@ : /home/daicyan/work/DodontoF/DodontoFServer.rb:227:in 'DodontoFServer#getRequestData'
+/home/daicyan/work/DodontoF/DodontoFServer.rb:1007:in 'DodontoFServer#setJsonpCallBack'
+/home/daicyan/work/DodontoF/DodontoFServer.rb:846:in 'DodontoFServer#analyzeWebInterface'
+/home/daicyan/work/DodontoF/DodontoFServer.rb:828:in 'DodontoFServer#getResponseTextWhenNoCommandName'
+/home/daicyan/work/DodontoF/DodontoFServer.rb:725:in 'DodontoFServer#analyzeCommand'
+/home/daicyan/work/DodontoF/DodontoFServer.rb:5724:in 'DodontoFServer#getResponse'
+/home/daicyan/work/DodontoF/DodontoFServer.rb:5790:in 'Object#printResult'
+/home/daicyan/work/DodontoF/DodontoFServer.rb:5776:in 'Object#main'
+/home/daicyan/work/DodontoF/DodontoFServer.rb:5864:in 'Object#executeDodontoServerCgi'
+/home/daicyan/work/DodontoF/DodontoFServer.rb:5869:in '<main>'
+$! : undefined method 'getRawCGIValue' for an instance of DodontoFServer
+
+E, [2026-08-06T22:49:11.134788 #2652890] ERROR -- : errorMessage:e.to_s : undefined method 'getRawCGIValue' for an instance of DodontoFServer
+e.inspect : #<NoMethodError: undefined method 'getRawCGIValue' for an instance of DodontoFServer>
+$@ : DodontoFServer.rb:227:in 'DodontoFServer#getRequestData'
+DodontoFServer.rb:1007:in 'DodontoFServer#setJsonpCallBack'
+DodontoFServer.rb:846:in 'DodontoFServer#analyzeWebInterface'
+DodontoFServer.rb:828:in 'DodontoFServer#getResponseTextWhenNoCommandName'
+DodontoFServer.rb:725:in 'DodontoFServer#analyzeCommand'
+DodontoFServer.rb:5724:in 'DodontoFServer#getResponse'
+DodontoFServer.rb:5790:in 'Object#printResult'
+DodontoFServer.rb:5776:in 'Object#main'
+DodontoFServer.rb:5864:in 'Object#executeDodontoServerCgi'
+DodontoFServer.rb:5869:in '<main>'
+$! : undefined method 'getRawCGIValue' for an instance of DodontoFServer
+
+E, [2026-08-06T22:50:47.399580 #2660911] ERROR -- : errorMessage:e.to_s : undefined method 'getRawCGIValue' for an instance of DodontoFServer
+e.inspect : #<NoMethodError: undefined method 'getRawCGIValue' for an instance of DodontoFServer>
+$@ : DodontoFServer.rb:227:in 'DodontoFServer#getRequestData'
+DodontoFServer.rb:1007:in 'DodontoFServer#setJsonpCallBack'
+DodontoFServer.rb:846:in 'DodontoFServer#analyzeWebInterface'
+DodontoFServer.rb:828:in 'DodontoFServer#getResponseTextWhenNoCommandName'
+DodontoFServer.rb:725:in 'DodontoFServer#analyzeCommand'
+DodontoFServer.rb:5724:in 'DodontoFServer#getResponse'
+DodontoFServer.rb:5790:in 'Object#printResult'
+DodontoFServer.rb:5776:in 'Object#main'
+DodontoFServer.rb:5864:in 'Object#executeDodontoServerCgi'
+DodontoFServer.rb:5869:in '<main>'
+$! : undefined method 'getRawCGIValue' for an instance of DodontoFServer
+

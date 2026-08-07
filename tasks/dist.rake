@@ -1,9 +1,8 @@
 # -*- coding: utf-8 -*-
 
-if RUBY_VERSION >= '1.9.2'
-  require_relative 'zip_recursive'
+require_relative 'zip_recursive'
 
-  module DodontoFDist
+module DodontoFDist
     module_function
 
     # DodontoFServer.rbからどどんとふのバージョンを取得する
@@ -119,4 +118,3 @@ if RUBY_VERSION >= '1.9.2'
       zf_dodontof.write
     end
   end
-end

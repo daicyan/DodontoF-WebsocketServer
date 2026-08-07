@@ -731,7 +731,7 @@ module Archive::Tar::Minitar
         FileUtils.mkdir_p(destdir, :mode => 0755)
 
         destfile = File.join(destdir, File.basename(entry.full_name))
-        destfile = destfile.untaint
+        destfile = destfile
         FileUtils.chmod(0600, destfile) rescue nil  # Errno::ENOENT
 
         yield :file_start, entry.full_name, stats if block_given?

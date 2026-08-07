@@ -23,13 +23,7 @@ module DodontoF
           require 'rubygems'
           require 'msgpack'
         else
-          if RUBY_VERSION >= '1.9.0'
-            # msgpack の Ruby 1.9 用
-            require 'msgpack/msgpack19'
-          else
-            # MessagePackPure バージョン
-            require 'msgpack/msgpackPure'
-          end
+          require 'msgpack/msgpack19'
         end
       rescue LoadError
         # 読み込み失敗

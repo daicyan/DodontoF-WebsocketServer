@@ -83,7 +83,7 @@ module DodontoF
 
       logger.debug(files, "rmdir files")
       files.each do |fileName|
-        File.delete(fileName.untaint)
+        File.delete(fileName)
       end
 
       Dir.delete(dirName)

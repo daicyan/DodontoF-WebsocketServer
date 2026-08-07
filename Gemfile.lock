@@ -1,0 +1,43 @@
+GEM
+  remote: https://rubygems.org/
+  specs:
+    bcdice (3.17.0)
+      i18n (~> 1.8.5)
+      racc (~> 1.7.3)
+    concurrent-ruby (1.3.8)
+    em-websocket (0.5.3)
+      eventmachine (>= 0.12.9)
+      http_parser.rb (~> 0)
+    eventmachine (1.2.7)
+    http_parser.rb (0.8.1)
+    i18n (1.8.11)
+      concurrent-ruby (~> 1.0)
+    msgpack (1.8.4)
+    nio4r (2.7.5)
+    power_assert (3.0.1)
+    puma (8.0.2)
+      nio4r (~> 2.0)
+    racc (1.7.3)
+    rack (3.2.6)
+    rake (13.4.2)
+    rubyzip (3.4.1)
+    test-unit (3.7.8)
+      power_assert
+
+PLATFORMS
+  ruby
+  x86_64-linux
+
+DEPENDENCIES
+  bcdice
+  em-websocket
+  eventmachine
+  msgpack
+  puma
+  rack
+  rake
+  rubyzip
+  test-unit
+
+BUNDLED WITH
+   2.6.9

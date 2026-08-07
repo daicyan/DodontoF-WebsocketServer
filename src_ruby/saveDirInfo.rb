@@ -147,16 +147,12 @@ class SaveDirInfo
     Dir::mkdir(saveDataDirName)
     File.chmod(0777, saveDataDirName)
     
-    options = {
-      :preserve => true,
-    }
-    
     sourceDir = 'saveData_forNewCreation'
     
     fileNames = getSaveFileAllNames()
     srcFiles = getExistFileNames(sourceDir, fileNames)
     
-    FileUtils.cp_r(srcFiles, saveDataDirName, options);
+    FileUtils.cp_r(srcFiles, saveDataDirName, preserve: true);
     @logger.debug("cp_r new save data")
     
     @logger.debug('createDir end')

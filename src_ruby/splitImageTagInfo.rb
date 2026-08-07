@@ -1,12 +1,12 @@
 #!/usr/local/bin/ruby -Ku
 # -*- coding: utf-8 -*-
 
-Dir.chdir('..')
+# Dir.chdir('..')
 
 $LOAD_PATH << File.dirname(__FILE__) + "/src_ruby"
 $LOAD_PATH << File.dirname(__FILE__) # require_relative対策
 
-require 'DodontoFServer'
+require_relative '../DodontoFServer'
 
 
 class SplitImageTagInfo < DodontoFServer

@@ -2,7 +2,7 @@
 
 require 'logger'
 require 'singleton'
-require 'kconv'
+#require 'kconv'
 
 module DodontoF
   # どどんとふ共通ロガー
@@ -37,15 +37,13 @@ module DodontoF
     # @param [Boolean] modRuby modRuby を使用しているかどうか
     # @param [Boolean] debug デバッグログ出力を行うかどうか
     # @return [self]
-    def updateLevel(modRuby = $isModRuby,
-                    debug = $debug)
+    def updateLevel(modRuby = $isModRuby, debug = $debug)
       @logger.level =
         if modRuby
           ::Logger::FATAL
         else
           debug ? ::Logger::DEBUG : ::Logger::ERROR
         end
-
       self
     end
 
@@ -85,7 +83,6 @@ module DodontoF
 
     # 簡潔に例外ログ出力を行う
     # @param [Exception] e 例外オブジェクト
-    # @return [self]
     def exceptionConcisely(e)
       error($!.inspect) unless $!.nil?
       error(e.inspect)
@@ -102,6 +99,15 @@ module DodontoF
       message = obj.instance_of?(String) ? obj : obj.inspect.tosjis
 
       "#{headers.join(',')}:#{message}"
+    end
+  end
+end
+
+# Compatibility shim for Ruby >= 3.4 where 'kconv' is removed.
+unless String.method_defined?(:tosjis)
+  class String
+    def tosjis
+      self
     end
   end
 end

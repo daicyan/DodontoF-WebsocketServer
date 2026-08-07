@@ -1,11 +1,9 @@
 # -*- coding: utf-8 -*-
 
 require 'dodontof/logger'
-require 'diceBot/DiceBotLoader'
+require 'bcdice'
 
-# ダイスボットの情報の一覧の取得処理
 class DiceBotInfos
-  # ダイスボット指定なしの場合の情報
   NONE_DICE_BOT_INFO = {
     'name' => 'ダイスボット(指定無し)',
     'gameType' => 'DiceBot',
@@ -13,23 +11,22 @@ class DiceBotInfos
     'info' => "ゲーム固有の判定がある場合はこの場所に記載されます。\n"
   }
 
-  # 基本的なダイスボットの情報
   BASE_DICE_BOT_INFO = {
     'name' => 'BaseDiceBot',
     'gameType' => 'BaseDiceBot',
     'prefixs' => [
-      '\d+D\d*', #加算ロール　(xDn)
-      '\d+B\d+', #バラバラロール　(xBn)
-      '\d+R\d+', #個数振り足しロール　(xRn)
-      '\d+U\d+', #上方無限ロール　(xUn)
-      'C\(', #計算用(Cコマンド)
-      '\([\d\+\-\*\/]+\)', #ダイスの個数部分計算用
-      '\d+U\d+', #上方無限ロール　(xUn)
-      '(\d+|\[\d+\.\.\.\d+\])D(\d+|\[\d+\.\.\.\d+\])', #ランダム数値の埋め込み　([n...m]D[x...y])
-      '\d+[\+\-\*\/]', #a+xDn のような加減算用
-      'D66', #D66ダイス
-      'make', #ランダムジェネレータ用
-      'choice\[' #ランダム選択　(choice[A, B, C])
+      '\d+D\d*',
+      '\d+B\d+',
+      '\d+R\d+',
+      '\d+U\d+',
+      'C(',
+      '\([\d\+\-\*\/]+\)',
+      '\d+U\d+',
+      '(\d+|\[\d+\.\.\.\d+\])D(\d+|\[\d+\.\.\.\d+\])',
+      '\d+[\+\-\*\/]',
+      'D66',
+      'make',
+      'choice\['
     ],
     'info' => <<INFO_MESSAGE_TEXT
 【ダイスボット】チャットにダイス用の文字を入力するとダイスロールが可能
@@ -52,77 +49,58 @@ class DiceBotInfos
 INFO_MESSAGE_TEXT
   }
 
-  # 収集時に無視するボット名
-  BOT_NAMES_TO_IGNORE = [
-    'DiceBot',
-    'DiceBotLoader',
-    'DiceBotLoaderList',
-    'baseBot',
-    '_Template',
-    'test'
-  ]
-
   KEY_GAME_TYPE = 'gameType'.freeze
   KEY_COMMAND = 'command'.freeze
   KEY_PREFIXS = 'prefixs'.freeze
 
-  # ダイスボットの情報の一覧を取得する
-  # @param [Array<String>] orderedGameNames 順序付けられたゲーム名の配列
-  # @param [Boolean] showAllDiceBots すべてのダイスボットを表示するか
-  # @return [Array<Hash>]
   def self.get(orderedGameNames, showAllDiceBots)
-    diceBots = DiceBotLoader.collectDiceBots
+    allSystems = BCDice.all_game_systems.reject { |gs| gs::ID == 'DiceBot' }
 
-    # ゲーム名 => ダイスボットの対応を作る
-    diceBotFor = Hash[
-      diceBots.map { |diceBot| [diceBot.gameName, diceBot] }
+    nameToSystem = Hash[
+      allSystems.map { |gs| [gs::ID, gs] }
     ]
-    toDiceBot = lambda { |gameName| diceBotFor[gameName] }
+    toSystem = lambda { |id| nameToSystem[id] }
 
     orderedEnabledDiceBots = orderedGameNames.
-      map(&toDiceBot).
-      # ゲーム名が誤記されていた場合nilになるので除く
+      map(&toSystem).
       compact
 
     orderedDiceBots =
       if showAllDiceBots
-        disabledGameNames = diceBotFor.keys - orderedGameNames
-        orderedDisabledDiceBots = disabledGameNames.
+        disabledGameTypes = nameToSystem.keys - orderedGameNames
+        orderedDisabledDiceBots = disabledGameTypes.
           sort.
-          map(&toDiceBot)
+          map(&toSystem)
 
-        # 一覧に記載されていたゲーム→記載されていなかったゲームの順
         orderedEnabledDiceBots + orderedDisabledDiceBots
       else
         orderedEnabledDiceBots
       end
 
-    # 指定なし→各ゲーム→基本の順で返す
-    [NONE_DICE_BOT_INFO] + orderedDiceBots.map(&:info) + [BASE_DICE_BOT_INFO]
+    [NONE_DICE_BOT_INFO] + orderedDiceBots.map(&method(:to_info)) + [BASE_DICE_BOT_INFO]
   end
 
-  # テーブルのコマンドも加えたダイスボットの情報の一覧を取得する
-  # @param [Array<String>] orderedGameNames 順序付けられたゲーム名の配列
-  # @param [Boolean] showAllDiceBots すべてのダイスボットを表示するか
-  # @param [Array<Hash>] commandInfos テーブルのコマンドの情報の配列
-  # @return [Array<Hash>]
-  #
-  # このメソッドは、ダイスボットから返された情報を破壊しない。
+  def self.to_info(gs)
+    {
+      'name' => gs::NAME,
+      'gameType' => gs::ID,
+      'prefixs' => gs.prefixes || [],
+      'info' => gs::HELP_MESSAGE
+    }
+  end
+
   def self.withTableCommands(orderedGameNames, showAllDiceBots, commandInfos)
     diceBotInfos = self.get(orderedGameNames, showAllDiceBots)
 
-    # ゲームタイプ => ダイスボット情報のインデックスの対応を作る
     diceBotInfoIndexFor = Hash[
       diceBotInfos.each_with_index.map { |info, i| [info[KEY_GAME_TYPE], i] }
     ]
     allGameTypes = diceBotInfoIndexFor.keys
 
-    # ゲームタイプ => 追加するコマンドの一覧の対応を作る
     commandsToAdd = commandInfos.reduce({}) { |acc, commandInfo|
       gameType = commandInfo[KEY_GAME_TYPE]
       command = commandInfo[KEY_COMMAND]
 
-      # ゲームタイプ未指定ならすべてのゲームタイプに追加する
       targetGameTypes = gameType.empty? ? allGameTypes : [gameType]
 
       targetGameTypes.each do |targetGameType|
@@ -138,8 +116,6 @@ INFO_MESSAGE_TEXT
       next unless diceBotInfoIndex
 
       originalInfo = diceBotInfos[diceBotInfoIndex]
-
-      # ダイスボットから返された情報を破壊しないようにして更新する
       diceBotInfos[diceBotInfoIndex] = originalInfo.merge({
         KEY_PREFIXS => originalInfo[KEY_PREFIXS] + commands
       })
