@@ -73,6 +73,54 @@ class CGIRequestTest < Test::Unit::TestCase
                  response)
   end
 
+  # コマンドを指定せずに GET し、設定ディレクトリが存在しない場合
+  def test_CGI_GET_noCommand_missingDirectory
+    # config.rb で定義されたデータディレクトリのひとつを削除して
+    # ディレクトリチェックが働くことを確認する
+    FileUtils.rm_r($saveDataTempDir)
+
+    updateEnv('REQUEST_METHOD' => 'GET',
+              'QUERY_STRING' => '')
+
+    out = StringIO.new
+    changeStdout(out)
+
+    executeDodontoServerCgi
+
+    response = parseJsonResponse(out.string)
+
+    assert_equal(1, response.size)
+    assert_match(/存在しません/, response.first)
+    assert_match(/#{Regexp.escape($saveDataTempDir)}/, response.first)
+  end
+
+  # 標準入出力でJSONリクエストをやりとりした場合
+  def test_Stdio_jsonLines
+    requestText = <<-EOS.chomp + "\n"
+{"webif":"getServerInfo"}
+{}
+EOS
+
+    changeStdin(StringIO.new(requestText))
+
+    out = StringIO.new
+    changeStdout(out)
+
+    executeDodontoServerStdio
+
+    lines = out.string.lines.map(&:chomp)
+    lines.reject!(&:empty?)
+
+    assert_equal(2, lines.size)
+
+    firstResponse = JsonParser.parse(lines[0])
+    assert_equal('OK', firstResponse['result'])
+
+    secondResponse = JsonParser.parse(lines[1])
+    assert_equal(['「どどんとふ」の動作環境は正常に起動しています。'],
+                 secondResponse)
+  end
+
   # GET で WebIF の getBusyInfo を呼び出した場合
   def test_CGI_GET_webif_getBusyInfo
     updateEnv('REQUEST_METHOD' => 'GET',

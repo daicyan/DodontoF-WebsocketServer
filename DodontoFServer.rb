@@ -1,4 +1,4 @@
-#!/usr/local/bin/ruby -Ku
+#!/usr/bin/env ruby -Ku
 # -*- coding: utf-8 -*-
 $LOAD_PATH << File.dirname(__FILE__) + "/src_ruby"
 $LOAD_PATH << File.dirname(__FILE__) # require_relative対策
@@ -1008,14 +1008,31 @@ class DodontoFServer
   
   
   def getTestResponseText
-    unless ( FileTest::directory?( $SAVE_DATA_DIR + '/saveData') )
-      return "Error : saveData ディレクトリ(#{$SAVE_DATA_DIR + '/saveData'}) が存在しません。"
+    missingDirectories = []
+
+    checkDirectories = [
+      $SAVE_DATA_DIR + '/saveData',
+      $imageUploadDir,
+      $saveDataTempDir,
+      $replayDataUploadDir,
+      $fileUploadDir,
+      'saveData_forNewCreation',
+    ]
+
+    checkDirectories.each do |dirName|
+      unless( FileTest::directory?( dirName ) )
+        missingDirectories << dirName
+      end
     end
+
+    unless( missingDirectories.empty? )
+      errorText = "Error : 以下のディレクトリが存在しません。\n"
+      errorText << missingDirectories.join("\n")
+      return errorText
+    end
+
     if ( Dir::mkdir( $SAVE_DATA_DIR + '/saveData/data_checkTestResponse') )
       Dir::rmdir($SAVE_DATA_DIR + '/saveData/data_checkTestResponse' )
-    end
-    unless ( FileTest::directory?( $imageUploadDir ) )
-      return "Error : 画像保存用ディレクトリ #{$imageUploadDir} が存在しません。"
     end
     if ( Dir::mkdir( $imageUploadDir + '/data_checkTestResponse' ) )
       Dir::rmdir($imageUploadDir + '/data_checkTestResponse' )
@@ -5851,12 +5868,64 @@ end
 
 
 def executeDodontoServerCgi()
+  # 単独実行時もCGI実行時と同様に、カレントディレクトリを
+  # このファイルの置かれているディレクトリへ揃える。
+  # config.rb の相対パス設定を実行場所に依存させずに解決するため。
+  Dir.chdir(File.dirname(__FILE__))
+
   cgiParams = getCgiParams()
   
   main(cgiParams)
   
 end
+
+# 標準入出力でデータをやりとりするためのメインループ
+#
+# 標準入力から一行ずつJSONリクエストを読み込み、
+# それぞれに対するJSONレスポンスを一行ずつ標準出力へ書き出す。
+# 空行は読み飛ばし、標準入力がEOFになると終了する。
+#
+# リクエストはクライアントが送るパラメータと同じ形式で、
+# 例えば以下のようになります。
+#   {"webif":"getServerInfo"}
+#   {"cmd":"getLoginInfo","room":"1","params":{}}
+#   {"cmd":"refresh","room":"1","own":"1\t名前","params":{"times":{"chatMessageDataLog":0},"rIndex":0,"isGetOwnRecord":false}}
+def executeDodontoServerStdio()
+  # config.rb の相対パス設定を実行場所に依存させずに解決するため
+  Dir.chdir(File.dirname(__FILE__))
+
+  # パイプ経由でも出力が滞らないようにする
+  $stdout.sync = true
+
+  $stdin.each_line do |line|
+    line = line.strip
+    next if( line.empty? )
+
+    begin
+      params = JsonParser.parse(line)
+      params = {} unless( params.is_a?(Hash) )
+
+      server = DodontoFServer.new(SaveDirInfo.new(), params)
+      response = server.getResponse
+
+      $stdout.puts(response)
+      $stdout.flush
+    rescue Exception => e
+      logger = DodontoF::Logger.instance
+      logger.error(e.to_s, "executeDodontoServerStdio error")
+
+      errorResponse = { 'result' => 'NG', 'error' => e.to_s }
+      $stdout.puts(DodontoF::Utils.getJsonString(errorResponse))
+      $stdout.flush
+    end
+  end
+end
   
 if( $0 === __FILE__ )
-  executeDodontoServerCgi()
+  if( ARGV.include?('--stdio') or
+      (ENV['REQUEST_METHOD'].to_s.empty? and not $stdin.tty?) )
+    executeDodontoServerStdio()
+  else
+    executeDodontoServerCgi()
+  end
 end

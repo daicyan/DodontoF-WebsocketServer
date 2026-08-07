@@ -106,3 +106,6 @@ DodontoFServer.rb:5864:in 'Object#executeDodontoServerCgi'
 DodontoFServer.rb:5869:in '<main>'
 $! : undefined method 'getRawCGIValue' for an instance of DodontoFServer
 
+E, [2026-08-07T14:53:34.979998 #260075] ERROR -- : executeDodontoServerStdio error:unexpected character: 'getServerInfo' at line 1 column 1
+E, [2026-08-07T14:53:44.160351 #260741] ERROR -- : executeDodontoServerStdio error:unexpected character: 'webif:' at line 1 column 1
+E, [2026-08-07T14:54:08.699489 #262527] ERROR -- : executeDodontoServerStdio error:expected object key, got 'webif:' at line 1 column 2
